@@ -229,19 +229,17 @@
       margin-bottom: 0;
     }
 
-    .cv-org-multi {
-      margin-bottom: var(--cv-entry-gap);
-      page-break-inside: avoid;
-      break-inside: avoid;
+    .cv-org-role-block {
+      margin-top: 3pt;
     }
-    .cv-org-multi:last-child {
-      margin-bottom: 0;
+    .cv-org-role-block:first-of-type {
+      margin-top: 1.5pt;
     }
     .cv-org-role-row {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      gap: 10px;
+      gap: 12px;
     }
     .cv-skills-list {
       margin: 0;
@@ -1022,29 +1020,15 @@
               id: 'org-1',
               name: 'BEM FEB UI',
               roles: [
-                { id: 'r-1', role: 'Wakil Ketua Departemen Kajian dan Aksi Strategis', startMonth: '1', startYear: '2025', endMonth: '12', endYear: '2025' },
-                { id: 'r-2', role: 'Staff Departemen Kajian dan Aksi Strategis', startMonth: '1', startYear: '2024', endMonth: '12', endYear: '2024' }
+                { id: 'r-1', role: 'Wakil Ketua Departemen Kajian dan Aksi Strategis', startMonth: '1', startYear: '2025', endMonth: '12', endYear: '2025', bullets: 'Memimpin 15 anggota departemen dalam menyusun kajian kebijakan ekonomi dan fiskal nasional.\nMengoordinasikan 4 diskusi publik bersama praktisi industri dan akademisi.' },
+                { id: 'r-2', role: 'Staff Departemen Kajian dan Aksi Strategis', startMonth: '1', startYear: '2024', endMonth: '12', endYear: '2024', bullets: 'Menyusun ringkasan riset isu perpajakan dan pasar modal untuk publikasi berkala.' }
               ]
             },
             {
               id: 'org-2',
-              name: 'Studi Profesionalisme Akuntan (SPA) FEB UI',
+              name: 'STUDI PROFESIONALISME AKUNTAN (SPA) FEB UI',
               roles: [
-                { id: 'r-3', role: 'Kepala Divisi Riset & Keilmuan', startMonth: '', startYear: '2024', endMonth: '', endYear: '2025' }
-              ]
-            },
-            {
-              id: 'org-3',
-              name: 'AIESEC in Universitas Indonesia',
-              roles: [
-                { id: 'r-4', role: 'Staff Finance & Legal', startMonth: '', startYear: '2023', endMonth: '', endYear: '2024' }
-              ]
-            },
-            {
-              id: 'org-4',
-              name: 'Badan Otonom Economica FEB UI',
-              roles: [
-                { id: 'r-5', role: 'Staff Penelitian & Pengembangan', startMonth: '', startYear: '2023', endMonth: '', endYear: '2024' }
+                { id: 'r-3', role: 'Kepala Divisi Riset & Keilmuan', startMonth: '1', startYear: '2024', endMonth: '12', endYear: '2024', bullets: 'Mengelola program pelatihan persiapan kompetisi akuntansi dan perpajakan nasional bagi 40+ mahasiswa.' }
               ]
             }
           ],
@@ -1130,7 +1114,7 @@
           },
           education: [{ id: uid(), institution: '', degree: '', startMonth: '', startYear: '', endMonth: '', endYear: '', notes: '' }],
           experience: [{ id: uid(), company: '', role: '', startMonth: '', startYear: '', endMonth: '', endYear: '', bullets: '' }],
-          organizations: [{ id: uid(), name: '', roles: [{ id: uid(), role: '', startMonth: '', startYear: '', endMonth: '', endYear: '' }] }],
+          organizations: [{ id: uid(), name: '', roles: [{ id: uid(), role: '', startMonth: '', startYear: '', endMonth: '', endYear: '', bullets: '' }] }],
           certifications: [{ id: uid(), title: '', issuer: '', startMonth: '', startYear: '', endMonth: '', endYear: '', bullets: '' }],
           achievements: [{ id: uid(), title: '', detail: '' }],
           skills: [
@@ -1188,8 +1172,13 @@
               startYear: o.startYear || '',
               endMonth: o.endMonth || '',
               endYear: o.endYear || '',
-              period: o.period || ''
+              period: o.period || '',
+              bullets: o.bullets || ''
             }];
+          } else {
+            o.roles.forEach((r) => {
+              if (typeof r.bullets !== 'string') r.bullets = '';
+            });
           }
         });
         return data;
@@ -1412,28 +1401,48 @@
           }
         }
 
-        // Pengalaman Organisasi (mendukung 1 jabatan ringkas maupun multi-jabatan/multi-tahun per organisasi)
+        // Pengalaman Organisasi (tata letak seragam seperti Pengalaman Kerja, mendukung 1 atau multi-jabatan + detail poin bullet)
         if (vis.organizations !== false && state.organizations.length) {
           const orgBlocks = state.organizations
-            .filter(o => o.name || (o.roles && o.roles.some(r => r.role)))
+            .filter(o => o.name || (o.roles && o.roles.some(r => r.role || r.bullets || formatPeriodObj(r, lang))))
             .map(o => {
-              const roles = (o.roles || []).filter(r => r.role || formatPeriodObj(r, lang));
-              if (roles.length > 1) {
-                const subRows = roles.map(r => {
-                  const pStr = formatPeriodObj(r, lang);
-                  return `<li><div class="cv-org-role-row"><span>${escapeHtml(r.role)}</span>${pStr ? `<span class="cv-entry-date">${escapeHtml(pStr)}</span>` : ''}</div></li>`;
-                }).join('');
+              const roles = (o.roles || []).filter(r => r.role || r.bullets || formatPeriodObj(r, lang));
+              if (roles.length <= 1) {
+                const r = roles[0] || {};
+                const pStr = formatPeriodObj(r, lang);
+                const bullets = (r.bullets || '').split('\n').map(l => l.trim()).filter(Boolean);
                 return `
-                  <div class="cv-org-multi">
-                    <div class="cv-entry-sub" style="margin-bottom:1.5pt;">${escapeHtml(o.name)}</div>
-                    <ul class="cv-bullets">${subRows}</ul>
+                  <div class="cv-entry">
+                    <div class="cv-entry-row">
+                      <span class="cv-entry-org">${escapeHtml(o.name)}</span>
+                      <span class="cv-entry-date">${escapeHtml(pStr)}</span>
+                    </div>
+                    ${r.role ? `<div class="cv-entry-sub">${escapeHtml(r.role)}</div>` : ''}
+                    ${bullets.length ? `<ul class="cv-bullets">${bullets.map(b => `<li>${formatInline(b)}</li>`).join('')}</ul>` : ''}
                   </div>
                 `;
               } else {
-                const r = roles[0] || {};
-                const pStr = formatPeriodObj(r, lang);
-                const rolePart = r.role && r.role.trim() ? ` – ${escapeHtml(r.role.trim())}` : '';
-                return `<ul class="cv-bullets" style="margin-bottom:2pt;"><li><div class="cv-org-role-row"><span><strong>${escapeHtml(o.name)}</strong>${rolePart}</span>${pStr ? `<span class="cv-entry-date">${escapeHtml(pStr)}</span>` : ''}</div></li></ul>`;
+                const rolesHtml = roles.map(r => {
+                  const pStr = formatPeriodObj(r, lang);
+                  const bullets = (r.bullets || '').split('\n').map(l => l.trim()).filter(Boolean);
+                  return `
+                    <div class="cv-org-role-block">
+                      <div class="cv-org-role-row">
+                        <span class="cv-entry-sub" style="margin-bottom:0;">${escapeHtml(r.role)}</span>
+                        <span class="cv-entry-date">${escapeHtml(pStr)}</span>
+                      </div>
+                      ${bullets.length ? `<ul class="cv-bullets">${bullets.map(b => `<li>${formatInline(b)}</li>`).join('')}</ul>` : ''}
+                    </div>
+                  `;
+                }).join('');
+                return `
+                  <div class="cv-entry">
+                    <div class="cv-entry-row">
+                      <span class="cv-entry-org">${escapeHtml(o.name)}</span>
+                    </div>
+                    ${rolesHtml}
+                  </div>
+                `;
               }
             }).join('');
           if (orgBlocks) {
@@ -1704,7 +1713,7 @@
             ? item.roles
             : [{ id: uid(), role: '', startMonth: '', startYear: '', endMonth: '', endYear: '' }];
           const rolesHtml = roles.map((r, rIdx) => `
-            <div class="p-2 bg-white rounded-md border border-slate-200 space-y-1.5">
+            <div class="p-2.5 bg-white rounded-md border border-slate-200 space-y-2">
               <div class="flex items-center gap-1.5">
                 <input type="text" data-org-idx="${idx}" data-role-idx="${rIdx}" data-field="role" value="${escapeHtml(r.role)}" placeholder="Jabatan / Divisi #${rIdx + 1}" class="flex-1 px-2 py-1 text-xs bg-white border border-slate-300 rounded outline-none focus:ring-2 focus:ring-indigo-500" />
                 ${roles.length > 1 ? `
@@ -1714,6 +1723,7 @@
                 ` : ''}
               </div>
               ${renderDateRangeHtml(`data-org-idx="${idx}" data-role-idx="${rIdx}"`, r)}
+              <textarea rows="3" data-org-idx="${idx}" data-role-idx="${rIdx}" data-field="bullets" placeholder="Detail tugas & pencapaian di jabatan ini (1 baris = 1 poin bullet, opsional)" class="w-full px-2 py-1.5 text-xs bg-white border border-slate-300 rounded outline-none focus:ring-2 focus:ring-indigo-500 resize-y">${escapeHtml(r.bullets || '')}</textarea>
             </div>
           `).join('');
 
@@ -1968,7 +1978,7 @@
             const org = state.organizations[idx];
             if (org) {
               if (!Array.isArray(org.roles)) org.roles = [];
-              org.roles.push({ id: uid(), role: '', startMonth: '', startYear: '', endMonth: '', endYear: '' });
+              org.roles.push({ id: uid(), role: '', startMonth: '', startYear: '', endMonth: '', endYear: '', bullets: '' });
               saveState();
               renderOrganizationsList();
               if (window.lucide) lucide.createIcons();
@@ -2025,7 +2035,7 @@
         });
 
         document.getElementById('btn-add-organization').addEventListener('click', () => {
-          state.organizations.push({ id: uid(), name: '', roles: [{ id: uid(), role: '', startMonth: '', startYear: '', endMonth: '', endYear: '' }] });
+          state.organizations.push({ id: uid(), name: '', roles: [{ id: uid(), role: '', startMonth: '', startYear: '', endMonth: '', endYear: '', bullets: '' }] });
           saveState();
           renderOrganizationsList();
           if (window.lucide) lucide.createIcons();
