@@ -13,11 +13,12 @@
   <style>
     :root {
       --cv-font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
-      --cv-size: 10pt;
-      --cv-name-size: 17pt;
-      --cv-contact-size: 9.8pt;
-      --cv-section-size: 11.5pt;
-      --cv-heading-size: 10.5pt;
+      --cv-size: 9.6pt;
+      --cv-name-size: 18pt;
+      --cv-contact-size: 9.6pt;
+      --cv-section-size: 12.5pt;
+      --cv-heading-size: 10.8pt;
+      --cv-role-size: 10.0pt;
       --cv-period-size: 9.5pt;
       --cv-period-style: normal;
       --cv-line-height: 1.15;
@@ -170,9 +171,9 @@
       font-size: var(--cv-section-size);
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.03em;
       color: var(--cv-accent);
-      border-bottom: 1px solid var(--cv-accent);
+      border-bottom: 1.25px solid var(--cv-accent);
       padding-bottom: 2pt;
       margin: 0 0 5pt 0;
       line-height: 1.15;
@@ -207,9 +208,9 @@
       flex-shrink: 0;
     }
     .cv-entry-sub {
-      font-size: var(--cv-heading-size);
-      font-weight: 700;
-      color: #111111;
+      font-size: var(--cv-role-size);
+      font-weight: 600;
+      color: #1f2937;
       margin-bottom: 2pt;
     }
 
@@ -738,11 +739,15 @@
               </div>
 
               <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1">Jabatan &amp; Instansi (<span id="val-headingsize">10.5</span> pt)</label>
-                <input id="setting-headingsize" type="range" min="10.5" max="11" step="0.1" class="w-full accent-indigo-600" />
+                <label class="block text-xs font-medium text-slate-600 mb-1">Nama Instansi / Org (<span id="val-headingsize">10.8</span> pt)</label>
+                <input id="setting-headingsize" type="range" min="10.5" max="11.5" step="0.1" class="w-full accent-indigo-600" />
               </div>
               <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1">Teks Isi (<span id="val-fontsize">10.0</span> pt)</label>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Jabatan / Posisi (<span id="val-rolesize">10.0</span> pt)</label>
+                <input id="setting-rolesize" type="range" min="9.5" max="10.5" step="0.1" class="w-full accent-indigo-600" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Teks Isi / Jobdesk (<span id="val-fontsize">9.6</span> pt)</label>
                 <input id="setting-fontsize" type="range" min="9.5" max="10.5" step="0.1" class="w-full accent-indigo-600" />
               </div>
 
@@ -1065,11 +1070,12 @@
           ],
           settings: {
             font: 'helvetica',
-            fontSize: 10.0,
-            nameSize: 17,
-            contactSize: 9.8,
-            sectionSize: 11.5,
-            headingSize: 10.5,
+            fontSize: 9.6,
+            nameSize: 18,
+            contactSize: 9.6,
+            sectionSize: 12.5,
+            headingSize: 10.8,
+            roleSize: 10.0,
             periodSize: 9.5,
             periodStyle: 'normal',
             lineHeight: 1.15,
@@ -1124,11 +1130,12 @@
           ],
           settings: {
             font: 'helvetica',
-            fontSize: 10.0,
-            nameSize: 17,
-            contactSize: 9.8,
-            sectionSize: 11.5,
-            headingSize: 10.5,
+            fontSize: 9.6,
+            nameSize: 18,
+            contactSize: 9.6,
+            sectionSize: 12.5,
+            headingSize: 10.8,
+            roleSize: 10.0,
             periodSize: 9.5,
             periodStyle: 'normal',
             lineHeight: 1.15,
@@ -1181,6 +1188,14 @@
             });
           }
         });
+        if (data.settings) {
+          if (typeof data.settings.roleSize !== 'number') {
+            data.settings.sectionSize = 12.5;
+            data.settings.headingSize = 10.8;
+            data.settings.roleSize = 10.0;
+            data.settings.fontSize = 9.6;
+          }
+        }
         return data;
       }
 
@@ -1274,15 +1289,16 @@
           '2.54': { y: '25.4mm', x: '25.4mm' }
         };
         const m = marginMap[String(s.margin)] || marginMap['1.27'];
-        const bodySize = Math.max(9.5, Number(s.fontSize) || 10.0);
-        const periodSize = Math.min(10, Math.max(9.5, bodySize - 0.5));
+        const bodySize = Math.max(9.5, Number(s.fontSize) || 9.6);
+        const periodSize = Math.min(10, Math.max(9.5, bodySize - 0.1));
 
         root.style.setProperty('--cv-font', fontMap[s.font] || fontMap.helvetica);
         root.style.setProperty('--cv-size', bodySize + 'pt');
-        root.style.setProperty('--cv-name-size', (Number(s.nameSize) || 17) + 'pt');
-        root.style.setProperty('--cv-contact-size', (Number(s.contactSize) || 9.8) + 'pt');
-        root.style.setProperty('--cv-section-size', (Number(s.sectionSize) || 11.5) + 'pt');
-        root.style.setProperty('--cv-heading-size', (Number(s.headingSize) || 10.5) + 'pt');
+        root.style.setProperty('--cv-name-size', (Number(s.nameSize) || 18) + 'pt');
+        root.style.setProperty('--cv-contact-size', (Number(s.contactSize) || 9.6) + 'pt');
+        root.style.setProperty('--cv-section-size', (Number(s.sectionSize) || 12.5) + 'pt');
+        root.style.setProperty('--cv-heading-size', (Number(s.headingSize) || 10.8) + 'pt');
+        root.style.setProperty('--cv-role-size', (Number(s.roleSize) || 10.0) + 'pt');
         root.style.setProperty('--cv-period-size', periodSize + 'pt');
         root.style.setProperty('--cv-period-style', s.periodStyle === 'italic' ? 'italic' : 'normal');
         root.style.setProperty('--cv-line-height', String(s.lineHeight || 1.15));
@@ -1585,11 +1601,15 @@
         document.getElementById('setting-sectionsize').value = sectionSize;
         document.getElementById('val-sectionsize').textContent = sectionSize;
 
-        const headingSize = Number(s.headingSize) || 10.5;
+        const headingSize = Number(s.headingSize) || 10.8;
         document.getElementById('setting-headingsize').value = headingSize;
         document.getElementById('val-headingsize').textContent = headingSize.toFixed(1);
 
-        const fontSize = Math.max(9.5, Number(s.fontSize) || 10.0);
+        const roleSize = Number(s.roleSize) || 10.0;
+        document.getElementById('setting-rolesize').value = roleSize;
+        document.getElementById('val-rolesize').textContent = roleSize.toFixed(1);
+
+        const fontSize = Math.max(9.5, Number(s.fontSize) || 9.6);
         document.getElementById('setting-fontsize').value = fontSize;
         document.getElementById('val-fontsize').textContent = fontSize.toFixed(1);
 
@@ -2114,6 +2134,7 @@
           ['setting-namesize', 'nameSize', 'val-namesize', 0],
           ['setting-sectionsize', 'sectionSize', 'val-sectionsize', 0],
           ['setting-headingsize', 'headingSize', 'val-headingsize', 1],
+          ['setting-rolesize', 'roleSize', 'val-rolesize', 1],
           ['setting-contactsize', 'contactSize', 'val-contactsize', 1]
         ];
         rangeBindings.forEach(([inputId, key, valId, decimals]) => {
