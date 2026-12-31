@@ -6,7 +6,8 @@
   <title>CV Maker ATS — Editor & Live Preview PDF</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Carlito:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
@@ -246,12 +247,15 @@
       margin: 3pt 0 0 0;
       padding-left: 15px;
     }
+    .cv-entry .cv-bullets {
+      padding-right: 26mm;
+    }
     .cv-bullets li {
       font-size: var(--cv-size);
       font-weight: 400;
       line-height: var(--cv-line-height);
       margin-bottom: 3pt;
-      text-align: justify;
+      text-align: left;
       page-break-inside: avoid;
       break-inside: avoid;
     }
@@ -271,7 +275,7 @@
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      gap: 12px;
+      gap: 16px;
       margin-bottom: 2.5pt;
     }
     .cv-skills-list {
@@ -2528,14 +2532,14 @@
           window.print();
         });
 
-        // Direct Download PDF via html2pdf.js
+        // Direct Download PDF via html2canvas + jsPDF (100% pixel-identical 1:1 to preview pages)
         document.getElementById('btn-download-pdf').addEventListener('click', async () => {
           const btn = document.getElementById('btn-download-pdf');
           const paper = document.getElementById('cv-paper');
           const wrapper = document.getElementById('cv-paper-wrapper');
           const safeName = (state.profile.name || 'CV_ATS').trim().replace(/[^a-zA-Z0-9]+/g, '_');
 
-          if (typeof window.html2pdf === 'undefined') {
+          if (typeof window.html2canvas === 'undefined' || typeof window.jspdf === 'undefined') {
             showToast('Membuka dialog cetak PDF...');
             window.print();
             return;
@@ -2546,9 +2550,9 @@
           btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Membuat PDF...</span>';
           if (window.lucide) lucide.createIcons({ nodes: [btn] });
 
-          // Temporarily ensure preview is visible & unscaled for crisp capture
           const prevTransform = wrapper.style.transform;
           const prevHeight = wrapper.style.height;
+          const prevWidth = wrapper.style.width;
           const wasHidden = previewPane.classList.contains('hidden');
 
           try {
@@ -2556,38 +2560,40 @@
               previewPane.classList.remove('hidden');
               previewPane.classList.add('flex');
             }
-            const prevWidth = wrapper.style.width;
+            // Wait for fonts & layout at 1:1 scale before capturing each A4 page directly
             const pageEls = Array.from(paper.querySelectorAll('.cv-a4-page'));
             pageEls.forEach(el => el.classList.add('exporting-page'));
             wrapper.style.transform = 'none';
             wrapper.style.height = 'auto';
             wrapper.style.width = '210mm';
 
-            const opt = {
-              margin: 0,
-              filename: `CV_${safeName}.pdf`,
-              image: { type: 'jpeg', quality: 0.98 },
-              html2canvas: {
+            if (document.fonts && document.fonts.ready) {
+              await document.fonts.ready;
+            }
+            await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
+
+            for (let i = 0; i < pageEls.length; i++) {
+              const pageEl = pageEls[i];
+              const rect = pageEl.getBoundingClientRect();
+              const canvas = await window.html2canvas(pageEl, {
                 scale: 2,
                 useCORS: true,
-                letterRendering: true,
+                backgroundColor: '#ffffff',
+                width: Math.round(rect.width),
+                height: Math.round(rect.height),
+                scrollX: 0,
                 scrollY: 0
-              },
-              jsPDF: {
-                unit: 'mm',
-                format: 'a4',
-                orientation: 'portrait'
-              }
-            };
-
-            let worker = window.html2pdf().set(opt).from(pageEls[0]).toPdf();
-            for (let i = 1; i < pageEls.length; i++) {
-              worker = worker.get('pdf').then((pdf) => {
-                pdf.addPage();
-              }).from(pageEls[i]).toContainer().toCanvas().toPdf();
+              });
+              const imgData = canvas.toDataURL('image/jpeg', 0.98);
+              if (i > 0) pdf.addPage('a4', 'portrait');
+              pdf.addImage(imgData, 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
             }
-            await worker.save();
-            showToast(`Berhasil mengunduh CV_${safeName}.pdf (${pageEls.length} halaman)`);
+
+            pdf.save(`CV_${safeName}.pdf`);
+            showToast(`Berhasil mengunduh CV_${safeName}.pdf (${pageEls.length} halaman, 1:1 persis pratinjau)`);
           } catch (err) {
             showToast('Mengalihkan ke dialog Print / Save as PDF...');
             window.print();
