@@ -21,9 +21,9 @@
       --cv-role-size: 10.0pt;
       --cv-period-size: 9.5pt;
       --cv-period-style: normal;
-      --cv-line-height: 1.15;
-      --cv-entry-gap: 5pt;
-      --cv-section-gap: 12pt;
+      --cv-line-height: 1.22;
+      --cv-entry-gap: 8pt;
+      --cv-section-gap: 14pt;
       --cv-margin-y: 12.7mm;
       --cv-margin-x: 12.7mm;
       --cv-accent: #111827;
@@ -104,6 +104,12 @@
     .exporting-pdf .page-break-guide {
       display: none !important;
     }
+    #cv-paper.exporting-pdf {
+      padding: 0 !important;
+      width: calc(210mm - (var(--cv-margin-x) * 2)) !important;
+      min-height: auto !important;
+      box-shadow: none !important;
+    }
 
     /* CV Typography Matching Reference Template */
     .cv-header {
@@ -174,15 +180,15 @@
       letter-spacing: 0.03em;
       color: var(--cv-accent);
       border-bottom: 1.25px solid var(--cv-accent);
-      padding-bottom: 2pt;
-      margin: 0 0 5pt 0;
-      line-height: 1.15;
+      padding-bottom: 3pt;
+      margin: 0 0 8pt 0;
+      line-height: 1.2;
+      page-break-after: avoid;
+      break-after: avoid;
     }
 
     .cv-entry {
-      margin-bottom: var(--cv-entry-gap);
-      page-break-inside: avoid;
-      break-inside: avoid;
+      margin-bottom: calc(var(--cv-entry-gap) + 3pt);
     }
     .cv-entry:last-child {
       margin-bottom: 0;
@@ -192,6 +198,8 @@
       justify-content: space-between;
       align-items: baseline;
       gap: 12px;
+      page-break-after: avoid;
+      break-after: avoid;
     }
     .cv-entry-org {
       font-size: var(--cv-heading-size);
@@ -203,7 +211,7 @@
       font-size: var(--cv-period-size);
       font-weight: 400;
       font-style: var(--cv-period-style);
-      color: #1f2937;
+      color: #374151;
       white-space: nowrap;
       flex-shrink: 0;
     }
@@ -211,36 +219,44 @@
       font-size: var(--cv-role-size);
       font-weight: 600;
       color: #1f2937;
-      margin-bottom: 2pt;
+      margin-top: 2.5pt;
+      margin-bottom: 3.5pt;
+      page-break-after: avoid;
+      break-after: avoid;
     }
 
     .cv-bullets {
       list-style-type: disc;
-      margin: 2pt 0 0 0;
+      margin: 3pt 0 0 0;
       padding-left: 15px;
     }
     .cv-bullets li {
       font-size: var(--cv-size);
       font-weight: 400;
       line-height: var(--cv-line-height);
-      margin-bottom: 2pt;
+      margin-bottom: 3pt;
       text-align: justify;
+      page-break-inside: avoid;
+      break-inside: avoid;
     }
     .cv-bullets li:last-child {
       margin-bottom: 0;
     }
 
     .cv-org-role-block {
-      margin-top: 3pt;
+      margin-top: calc(var(--cv-entry-gap) + 1pt);
+      page-break-inside: avoid;
+      break-inside: avoid;
     }
     .cv-org-role-block:first-of-type {
-      margin-top: 1.5pt;
+      margin-top: 3.5pt;
     }
     .cv-org-role-row {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
       gap: 12px;
+      margin-bottom: 2.5pt;
     }
     .cv-skills-list {
       margin: 0;
@@ -248,8 +264,11 @@
       list-style: none;
     }
     .cv-skills-list li {
-      margin-bottom: 2.5px;
+      margin-bottom: 4pt;
+      line-height: var(--cv-line-height);
       text-align: justify;
+      page-break-inside: avoid;
+      break-inside: avoid;
     }
     .cv-skills-list li:last-child {
       margin-bottom: 0;
@@ -301,10 +320,6 @@
 
     /* Print Styles for Crisp ATS PDF */
     @media print {
-      @page {
-        size: A4 portrait;
-        margin: 0;
-      }
       body {
         background: #ffffff !important;
         margin: 0 !important;
@@ -326,12 +341,14 @@
       #cv-paper-wrapper {
         transform: none !important;
         margin: 0 !important;
-        width: 210mm !important;
+        width: 100% !important;
+        height: auto !important;
       }
       #cv-paper {
         box-shadow: none !important;
-        width: 210mm !important;
-        min-height: 297mm !important;
+        width: 100% !important;
+        min-height: auto !important;
+        padding: 0 !important;
         margin: 0 !important;
       }
       .page-break-guide {
@@ -339,6 +356,7 @@
       }
     }
   </style>
+  <style id="dynamic-print-page-style"></style>
 </head>
 <body class="h-screen flex flex-col overflow-hidden">
 
@@ -722,11 +740,11 @@
 
               <div>
                 <label class="block text-xs font-medium text-slate-600 mb-1">Jarak Antar Poin (<span id="val-entrygap">5</span> pt)</label>
-                <input id="setting-entrygap" type="range" min="4" max="6" step="0.5" class="w-full accent-indigo-600" />
+                <input id="setting-entrygap" type="range" min="4" max="12" step="0.5" class="w-full accent-indigo-600" />
               </div>
               <div>
                 <label class="block text-xs font-medium text-slate-600 mb-1">Jarak Antar Bagian (<span id="val-sectiongap">12</span> pt)</label>
-                <input id="setting-sectiongap" type="range" min="10" max="14" step="0.5" class="w-full accent-indigo-600" />
+                <input id="setting-sectiongap" type="range" min="10" max="20" step="0.5" class="w-full accent-indigo-600" />
               </div>
 
               <div>
@@ -1079,8 +1097,8 @@
             periodSize: 9.5,
             periodStyle: 'normal',
             lineHeight: 1.15,
-            entryGap: 5,
-            sectionGap: 12,
+            entryGap: 8,
+            sectionGap: 14,
             margin: '1.27',
             accent: '#111827',
             lang: 'id',
@@ -1139,8 +1157,8 @@
             periodSize: 9.5,
             periodStyle: 'normal',
             lineHeight: 1.15,
-            entryGap: 5,
-            sectionGap: 12,
+            entryGap: 8,
+            sectionGap: 14,
             margin: '1.27',
             accent: '#111827',
             lang: 'id',
@@ -1194,6 +1212,11 @@
             data.settings.headingSize = 10.8;
             data.settings.roleSize = 10.0;
             data.settings.fontSize = 9.6;
+          }
+          if (!data.settings._spacingV2) {
+            data.settings.entryGap = 8;
+            data.settings.sectionGap = 14;
+            data.settings._spacingV2 = true;
           }
         }
         return data;
@@ -1307,6 +1330,11 @@
         root.style.setProperty('--cv-margin-y', m.y);
         root.style.setProperty('--cv-margin-x', m.x);
         root.style.setProperty('--cv-accent', s.accent || '#111827');
+
+        const printStyleEl = document.getElementById('dynamic-print-page-style');
+        if (printStyleEl) {
+          printStyleEl.textContent = `@media print { @page { size: A4 portrait; margin: ${m.y} ${m.x}; } }`;
+        }
       }
 
       function renderPreview() {
@@ -2331,12 +2359,17 @@
               previewPane.classList.remove('hidden');
               previewPane.classList.add('flex');
             }
+            const prevWidth = wrapper.style.width;
             paper.classList.add('exporting-pdf');
             wrapper.style.transform = 'none';
             wrapper.style.height = 'auto';
+            wrapper.style.width = 'auto';
+
+            const marginMmMap = { '1.27': 12.7, '1.9': 19, '2.54': 25.4 };
+            const marginMm = marginMmMap[String(state.settings.margin)] || 12.7;
 
             const opt = {
-              margin: 0,
+              margin: [marginMm, marginMm, marginMm, marginMm],
               filename: `CV_${safeName}.pdf`,
               image: { type: 'jpeg', quality: 0.98 },
               html2canvas: {
@@ -2350,7 +2383,7 @@
                 format: 'a4',
                 orientation: 'portrait'
               },
-              pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+              pagebreak: { mode: ['css', 'legacy'], avoid: ['.cv-entry-row', '.cv-org-role-block', '.cv-bullets li', '.cv-skills-list li'] }
             };
 
             await window.html2pdf().set(opt).from(paper).save();
@@ -2362,6 +2395,7 @@
             paper.classList.remove('exporting-pdf');
             wrapper.style.transform = prevTransform;
             wrapper.style.height = prevHeight;
+            wrapper.style.width = prevWidth;
             if (wasHidden) {
               previewPane.classList.add('hidden');
               previewPane.classList.remove('flex');
