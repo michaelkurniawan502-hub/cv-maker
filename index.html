@@ -246,12 +246,13 @@
       break-after: avoid;
     }
     .cv-edu-honors {
-      font-size: var(--cv-font-size);
+      font-size: var(--cv-size);
       font-weight: 400;
       color: #1f2937;
-      margin-top: -1pt;
-      margin-bottom: 3pt;
-      line-height: var(--cv-lh);
+      margin: 3.5pt 0 4pt 0;
+      padding: 0;
+      line-height: var(--cv-line-height);
+      text-align: left;
       page-break-after: avoid;
       break-after: avoid;
     }
@@ -1758,10 +1759,10 @@
                 html: `
                   <div class="cv-entry">
                     <div class="cv-entry-row">
-                      <span class="cv-entry-org">${escapeHtml(e.institution)}</span>
+                      <span class="cv-entry-org">${escapeHtml((e.institution || '').trim())}</span>
                       <span class="cv-entry-date">${escapeHtml(periodText)}</span>
                     </div>
-                    ${e.degree ? `<div class="cv-entry-sub">${formatInline(e.degree)}</div>` : ''}
+                    ${e.degree && e.degree.trim() ? `<div class="cv-entry-sub">${formatInline(e.degree.trim())}</div>` : ''}
                     ${e.honors && e.honors.trim() ? `<div class="cv-edu-honors">${formatInline(e.honors.trim())}</div>` : ''}
                     ${allBullets.length ? `<ul class="cv-bullets">${allBullets.join('')}</ul>` : ''}
                   </div>
