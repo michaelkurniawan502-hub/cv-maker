@@ -201,15 +201,17 @@
       text-transform: uppercase;
       letter-spacing: 0.03em;
       color: var(--cv-accent);
-      line-height: 1.25;
+      line-height: 1;
       margin: 0;
       padding: 0;
     }
     .cv-section-line {
-      height: 1.25px;
-      background-color: var(--cv-accent);
-      margin-top: 4pt;
+      height: 0;
+      border-top: 1.25px solid var(--cv-accent);
+      margin-top: 5.5pt;
       width: 100%;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
     }
 
     .cv-entry {
@@ -2599,7 +2601,12 @@
                 width: Math.round(rect.width),
                 height: Math.round(rect.height),
                 scrollX: 0,
-                scrollY: 0
+                scrollY: 0,
+                onclone: (clonedDoc) => {
+                  clonedDoc.querySelectorAll('.cv-section-line').forEach((lineEl) => {
+                    lineEl.style.marginTop = '8pt';
+                  });
+                }
               });
               const imgData = canvas.toDataURL('image/jpeg', 0.98);
               if (i > 0) pdf.addPage('a4', 'portrait');
