@@ -10,10 +10,10 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Carlito:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Carlito:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,700;1,400&family=Public+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --cv-font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      --cv-font: 'Helvetica Neue', Helvetica, 'Public Sans', 'Inter', sans-serif;
       --cv-size: 9.6pt;
       --cv-name-size: 18pt;
       --cv-contact-size: 9.6pt;
@@ -190,18 +190,26 @@
     .cv-section {
       margin-top: var(--cv-section-gap);
     }
+    .cv-section-head {
+      margin: 0 0 8pt 0;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
     .cv-section-title {
       font-size: var(--cv-section-size);
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.03em;
       color: var(--cv-accent);
-      border-bottom: 1.25px solid var(--cv-accent);
-      padding-bottom: 3pt;
-      margin: 0 0 8pt 0;
-      line-height: 1.2;
-      page-break-after: avoid;
-      break-after: avoid;
+      line-height: 1.25;
+      margin: 0;
+      padding: 0;
+    }
+    .cv-section-line {
+      height: 1.25px;
+      background-color: var(--cv-accent);
+      margin-top: 4pt;
+      width: 100%;
     }
 
     .cv-entry {
@@ -243,14 +251,17 @@
     }
 
     .cv-bullets {
-      list-style-type: disc;
-      margin: 3pt 0 0 0;
-      padding-left: 15px;
+      list-style: none;
+      margin: 3.5pt 0 0 0;
+      padding: 0;
     }
     .cv-entry .cv-bullets {
       padding-right: 26mm;
     }
     .cv-bullets li {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
       font-size: var(--cv-size);
       font-weight: 400;
       line-height: var(--cv-line-height);
@@ -258,6 +269,19 @@
       text-align: left;
       page-break-inside: avoid;
       break-inside: avoid;
+    }
+    .cv-dot {
+      flex-shrink: 0;
+      width: 9px;
+      text-align: center;
+      font-weight: 700;
+      color: #111111;
+      line-height: var(--cv-line-height);
+      user-select: none;
+    }
+    .cv-bullet-text {
+      flex: 1;
+      min-width: 0;
     }
     .cv-bullets li:last-child {
       margin-bottom: 0;
@@ -1336,7 +1360,7 @@
         const root = document.documentElement;
         const s = state.settings;
         const fontMap = {
-          helvetica: "'Helvetica Neue', Helvetica, Arial, sans-serif",
+          helvetica: "'Helvetica Neue', Helvetica, 'Public Sans', 'Inter', sans-serif",
           carlito: "'Carlito', 'Calibri', 'Segoe UI', Arial, sans-serif",
           inter: "'Inter', 'Helvetica Neue', Arial, sans-serif",
           lora: "'Lora', Georgia, 'Times New Roman', serif"
@@ -1371,6 +1395,14 @@
 
       function cleanBulletLine(line) {
         return line.trim().replace(/^[•●▪▸►\-\*]\s+/, '');
+      }
+
+      function renderSectionTitleHtml(text) {
+        return `<div class="cv-section-head"><h2 class="cv-section-title">${escapeHtml(text)}</h2><div class="cv-section-line"></div></div>`;
+      }
+
+      function renderBulletLi(htmlContent) {
+        return `<li><span class="cv-dot">&bull;</span><span class="cv-bullet-text">${htmlContent}</span></li>`;
       }
 
       function paginateCvBlocks(blocks) {
@@ -1576,7 +1608,7 @@
                       <span class="cv-entry-date">${escapeHtml(periodText)}</span>
                     </div>
                     ${e.degree ? `<div class="cv-entry-sub">${formatInline(e.degree)}</div>` : ''}
-                    ${notesLines.length ? `<ul class="cv-bullets">${notesLines.map(l => `<li>${formatInline(l)}</li>`).join('')}</ul>` : ''}
+                    ${notesLines.length ? `<ul class="cv-bullets">${notesLines.map(l => renderBulletLi(formatInline(l))).join('')}</ul>` : ''}
                   </div>
                 `
               };
@@ -1584,7 +1616,7 @@
           if (items.length) {
             blocks.push({
               type: 'section',
-              titleHtml: `<h2 class="cv-section-title">${escapeHtml(labels.education)}</h2>`,
+              titleHtml: renderSectionTitleHtml(labels.education),
               items
             });
           }
@@ -1605,7 +1637,7 @@
                       <span class="cv-entry-date">${escapeHtml(periodText)}</span>
                     </div>
                     ${e.role ? `<div class="cv-entry-sub">${escapeHtml(e.role)}</div>` : ''}
-                    ${bullets.length ? `<ul class="cv-bullets">${bullets.map(b => `<li>${formatInline(b)}</li>`).join('')}</ul>` : ''}
+                    ${bullets.length ? `<ul class="cv-bullets">${bullets.map(b => renderBulletLi(formatInline(b))).join('')}</ul>` : ''}
                   </div>
                 `
               };
@@ -1613,64 +1645,46 @@
           if (items.length) {
             blocks.push({
               type: 'section',
-              titleHtml: `<h2 class="cv-section-title">${escapeHtml(labels.experience)}</h2>`,
+              titleHtml: renderSectionTitleHtml(labels.experience),
               items
             });
           }
         }
 
-        // Pengalaman Organisasi
+        // Pengalaman Organisasi (1 template tunggal yang 100% seragam untuk semua organisasi, baik 1 jabatan maupun multi-jabatan)
         if (vis.organizations !== false && state.organizations.length) {
           const items = state.organizations
             .filter(o => o.name || (o.roles && o.roles.some(r => r.role || r.bullets || formatPeriodObj(r, lang))))
             .map(o => {
               const roles = (o.roles || []).filter(r => r.role || r.bullets || formatPeriodObj(r, lang));
-              if (roles.length <= 1) {
-                const r = roles[0] || {};
+              const rolesHtml = roles.map(r => {
                 const pStr = formatPeriodObj(r, lang);
                 const bullets = (r.bullets || '').split('\n').map(cleanBulletLine).filter(Boolean);
-                return {
-                  html: `
-                    <div class="cv-entry">
-                      <div class="cv-entry-row">
-                        <span class="cv-entry-org">${escapeHtml(o.name)}</span>
-                        <span class="cv-entry-date">${escapeHtml(pStr)}</span>
-                      </div>
-                      ${r.role ? `<div class="cv-entry-sub">${escapeHtml(r.role)}</div>` : ''}
-                      ${bullets.length ? `<ul class="cv-bullets">${bullets.map(b => `<li>${formatInline(b)}</li>`).join('')}</ul>` : ''}
+                return `
+                  <div class="cv-org-role-block">
+                    <div class="cv-org-role-row">
+                      <span class="cv-entry-sub" style="margin:0;">${escapeHtml(r.role)}</span>
+                      <span class="cv-entry-date">${escapeHtml(pStr)}</span>
                     </div>
-                  `
-                };
-              } else {
-                const rolesHtml = roles.map(r => {
-                  const pStr = formatPeriodObj(r, lang);
-                  const bullets = (r.bullets || '').split('\n').map(cleanBulletLine).filter(Boolean);
-                  return `
-                    <div class="cv-org-role-block">
-                      <div class="cv-org-role-row">
-                        <span class="cv-entry-sub" style="margin:0;">${escapeHtml(r.role)}</span>
-                        <span class="cv-entry-date">${escapeHtml(pStr)}</span>
-                      </div>
-                      ${bullets.length ? `<ul class="cv-bullets">${bullets.map(b => `<li>${formatInline(b)}</li>`).join('')}</ul>` : ''}
+                    ${bullets.length ? `<ul class="cv-bullets">${bullets.map(b => renderBulletLi(formatInline(b))).join('')}</ul>` : ''}
+                  </div>
+                `;
+              }).join('');
+              return {
+                html: `
+                  <div class="cv-entry">
+                    <div class="cv-entry-row">
+                      <span class="cv-entry-org">${escapeHtml(o.name)}</span>
                     </div>
-                  `;
-                }).join('');
-                return {
-                  html: `
-                    <div class="cv-entry">
-                      <div class="cv-entry-row">
-                        <span class="cv-entry-org">${escapeHtml(o.name)}</span>
-                      </div>
-                      ${rolesHtml}
-                    </div>
-                  `
-                };
-              }
+                    ${rolesHtml}
+                  </div>
+                `
+              };
             });
           if (items.length) {
             blocks.push({
               type: 'section',
-              titleHtml: `<h2 class="cv-section-title">${escapeHtml(labels.organizations)}</h2>`,
+              titleHtml: renderSectionTitleHtml(labels.organizations),
               items
             });
           }
@@ -1692,7 +1706,7 @@
                       <span class="cv-entry-date">${escapeHtml(periodText)}</span>
                     </div>
                     ${c.issuer ? `<div class="cv-entry-sub">${issuerPrefix}${escapeHtml(c.issuer)}</div>` : ''}
-                    ${bullets.length ? `<ul class="cv-bullets">${bullets.map(b => `<li>${formatInline(b)}</li>`).join('')}</ul>` : ''}
+                    ${bullets.length ? `<ul class="cv-bullets">${bullets.map(b => renderBulletLi(formatInline(b))).join('')}</ul>` : ''}
                   </div>
                 `
               };
@@ -1700,7 +1714,7 @@
           if (items.length) {
             blocks.push({
               type: 'section',
-              titleHtml: `<h2 class="cv-section-title">${escapeHtml(labels.certifications)}</h2>`,
+              titleHtml: renderSectionTitleHtml(labels.certifications),
               items
             });
           }
@@ -1714,13 +1728,13 @@
               const detailPart = a.detail && a.detail.trim() ? ` – ${escapeHtml(a.detail.trim())}` : '';
               return {
                 listType: 'bullets',
-                html: `<li><strong>${escapeHtml(a.title)}</strong>${detailPart}</li>`
+                html: renderBulletLi(`<strong>${escapeHtml(a.title)}</strong>${detailPart}`)
               };
             });
           if (items.length) {
             blocks.push({
               type: 'section',
-              titleHtml: `<h2 class="cv-section-title">${escapeHtml(labels.achievements)}</h2>`,
+              titleHtml: renderSectionTitleHtml(labels.achievements),
               items
             });
           }
@@ -1740,7 +1754,7 @@
           if (items.length) {
             blocks.push({
               type: 'section',
-              titleHtml: `<h2 class="cv-section-title">${escapeHtml(labels.skills)}</h2>`,
+              titleHtml: renderSectionTitleHtml(labels.skills),
               items
             });
           }
