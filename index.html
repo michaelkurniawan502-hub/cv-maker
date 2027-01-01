@@ -295,6 +295,30 @@
       gap: 16px;
       margin-bottom: 2.5pt;
     }
+    .cv-pub-item {
+      margin-bottom: 4.5pt;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .cv-pub-item:last-child {
+      margin-bottom: 0;
+    }
+    .cv-pub-title {
+      font-size: var(--cv-size);
+      font-weight: 700;
+      line-height: var(--cv-line-height);
+      color: #111111;
+    }
+    .cv-pub-meta {
+      font-size: calc(var(--cv-size) - 0.2pt);
+      font-weight: 400;
+      line-height: var(--cv-line-height);
+      color: #374151;
+    }
+    .cv-pub-meta a {
+      color: var(--cv-link);
+      text-decoration: underline;
+    }
     .cv-skills-list {
       margin: 0;
       padding: 0;
@@ -486,6 +510,7 @@
         <button type="button" data-jump="sec-organisasi" data-jump-key="organizations" class="jump-pill px-2.5 py-1 text-xs font-medium rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 whitespace-nowrap">Organisasi</button>
         <button type="button" data-jump="sec-sertifikasi" data-jump-key="certifications" class="jump-pill px-2.5 py-1 text-xs font-medium rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 whitespace-nowrap">Sertifikasi</button>
         <button type="button" data-jump="sec-pencapaian" data-jump-key="achievements" class="jump-pill px-2.5 py-1 text-xs font-medium rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 whitespace-nowrap">Pencapaian</button>
+        <button type="button" data-jump="sec-publikasi" data-jump-key="publications" class="jump-pill px-2.5 py-1 text-xs font-medium rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 whitespace-nowrap">Publikasi Ilmiah</button>
         <button type="button" data-jump="sec-kemampuan" data-jump-key="skills" class="jump-pill px-2.5 py-1 text-xs font-medium rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 whitespace-nowrap">Kemampuan</button>
         <button type="button" data-jump="sec-tampilan" class="jump-pill px-2.5 py-1 text-xs font-medium rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 whitespace-nowrap">Tampilan</button>
       </div>
@@ -710,6 +735,34 @@
             <div id="list-achievements" class="space-y-2.5"></div>
             <button id="btn-add-achievement" type="button" class="w-full py-2 border border-dashed border-slate-300 rounded-lg text-xs font-semibold text-indigo-600 hover:bg-indigo-50 hover:border-indigo-300 transition flex items-center justify-center gap-1.5">
               <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Pencapaian
+            </button>
+          </div>
+        </div>
+
+        <!-- 6B. PUBLIKASI ILMIAH -->
+        <div id="sec-publikasi" data-section-card="publications" class="accordion-item bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="w-full px-4 py-3 flex items-center justify-between gap-2 hover:bg-slate-50 transition">
+            <button type="button" class="accordion-trigger flex-1 flex items-center gap-2.5 text-left min-w-0">
+              <span class="w-7 h-7 rounded-lg bg-cyan-50 text-cyan-600 flex items-center justify-center shrink-0"><i data-lucide="book-open" class="w-4 h-4"></i></span>
+              <span data-sec-header-title="publications" class="font-semibold text-sm text-slate-900 truncate">Publikasi Ilmiah</span>
+              <span data-sec-off-badge="publications" class="hidden text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 shrink-0">Nonaktif</span>
+            </button>
+            <div class="flex items-center gap-2.5 shrink-0">
+              <button type="button" data-sec-switch="publications" role="switch" aria-checked="true" title="Aktifkan / Nonaktifkan submenu ini di CV" class="sec-switch active"></button>
+              <button type="button" class="accordion-trigger p-0.5 text-slate-400 hover:text-slate-600" aria-label="Buka atau tutup bagian">
+                <i data-lucide="chevron-down" class="accordion-chevron w-4 h-4 transition-transform"></i>
+              </button>
+            </div>
+          </div>
+          <div class="accordion-content px-4 pb-4 pt-2 border-t border-slate-100 space-y-3">
+            <div class="flex items-center gap-2 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200">
+              <i data-lucide="pencil" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+              <label class="text-[11px] font-medium text-slate-500 whitespace-nowrap">Judul Submenu:</label>
+              <input type="text" data-sec-title-input="publications" placeholder="Ganti nama judul bagian..." class="flex-1 min-w-0 bg-white px-2 py-1 text-xs font-semibold text-slate-800 border border-slate-300 rounded outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div id="list-publications" class="space-y-2.5"></div>
+            <button id="btn-add-publication" type="button" class="w-full py-2 border border-dashed border-slate-300 rounded-lg text-xs font-semibold text-indigo-600 hover:bg-indigo-50 hover:border-indigo-300 transition flex items-center justify-center gap-1.5">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Publikasi Ilmiah
             </button>
           </div>
         </div>
@@ -1030,6 +1083,7 @@
           organizations: 'PENGALAMAN ORGANISASI',
           certifications: 'SERTIFIKASI & PELATIHAN',
           achievements: 'PENCAPAIAN',
+          publications: 'PUBLIKASI ILMIAH',
           skills: 'KEMAMPUAN'
         },
         en: {
@@ -1038,6 +1092,7 @@
           organizations: 'ORGANIZATIONAL EXPERIENCE',
           certifications: 'CERTIFICATIONS & TRAINING',
           achievements: 'ACHIEVEMENTS',
+          publications: 'SCIENTIFIC PUBLICATIONS',
           skills: 'SKILLS'
         }
       };
@@ -1143,6 +1198,15 @@
             { id: 'ach-1', award: 'Juara 1', competition: 'National Accounting Competition', organizer: 'Ikatan Akuntan Indonesia', year: '2025' },
             { id: 'ach-2', award: 'Esai Terbaik (Teknologi)', competition: 'Kreasi Festival', organizer: 'UKM KII UNISMA', year: '2026' }
           ],
+          publications: [
+            {
+              id: 'pub-1',
+              title: 'Analisis Dampak Implementasi Coretax terhadap Kepatuhan Wajib Pajak Badan di Indonesia',
+              journalYear: 'Journal of Castle (2026)',
+              doi: '10.12345/jcastle.2026.01',
+              url: 'https://doi.org/10.12345/jcastle.2026.01'
+            }
+          ],
           skills: [
             { id: 'sk-1', category: 'Kemampuan Teknis', items: 'Perpajakan, Administrasi Perpajakan, Coretax, Penyusunan & Pelaporan SPT, PPh, PPN, Akuntansi Keuangan, Penyusunan Laporan Keuangan, Treasury Operations, Administrasi Keuangan, Rekonsiliasi Data, Pengolahan Data Keuangan, Kepatuhan Regulasi Perpajakan, Ms. Office (Word, Excel, PowerPoint), Canva, Accurate (Basic)' },
             { id: 'sk-2', category: 'Kemampuan Personal', items: 'Attention to Detail, Analytical Thinking, Problem Solving, Komunikasi Efektif, Kerja Tim, Adaptabilitas.' },
@@ -1170,6 +1234,7 @@
               organizations: true,
               certifications: true,
               achievements: true,
+              publications: true,
               skills: true
             },
             customTitles: {
@@ -1178,6 +1243,7 @@
               organizations: 'PENGALAMAN ORGANISASI',
               certifications: 'SERTIFIKASI & PELATIHAN',
               achievements: 'PENCAPAIAN',
+              publications: 'PUBLIKASI ILMIAH',
               skills: 'KEMAMPUAN'
             }
           }
@@ -1203,6 +1269,7 @@
           organizations: [{ id: uid(), name: '', roles: [{ id: uid(), role: '', startMonth: '', startYear: '', endMonth: '', endYear: '', bullets: '' }] }],
           certifications: [{ id: uid(), title: '', issuer: '', startMonth: '', startYear: '', endMonth: '', endYear: '', bullets: '' }],
           achievements: [{ id: uid(), award: '', competition: '', organizer: '', year: '' }],
+          publications: [{ id: uid(), title: '', journalYear: '', doi: '', url: '' }],
           skills: [
             { id: uid(), category: 'Kemampuan Teknis', items: '' },
             { id: uid(), category: 'Kemampuan Personal', items: '' },
@@ -1230,6 +1297,7 @@
               organizations: true,
               certifications: true,
               achievements: true,
+              publications: true,
               skills: true
             },
             customTitles: {
@@ -1238,6 +1306,7 @@
               organizations: 'PENGALAMAN ORGANISASI',
               certifications: 'SERTIFIKASI & PELATIHAN',
               achievements: 'PENCAPAIAN',
+              publications: 'PUBLIKASI ILMIAH',
               skills: 'KEMAMPUAN'
             }
           }
@@ -1290,7 +1359,16 @@
             }
           }
         });
+        if (!Array.isArray(data.publications)) {
+          data.publications = [];
+        }
         if (data.settings) {
+          if (data.settings.visibleSections && typeof data.settings.visibleSections.publications === 'undefined') {
+            data.settings.visibleSections.publications = true;
+          }
+          if (data.settings.customTitles && !data.settings.customTitles.publications) {
+            data.settings.customTitles.publications = (data.settings.lang === 'en') ? 'SCIENTIFIC PUBLICATIONS' : 'PUBLIKASI ILMIAH';
+          }
           if (typeof data.settings.roleSize !== 'number') {
             data.settings.sectionSize = 12.5;
             data.settings.headingSize = 10.8;
@@ -1564,6 +1642,7 @@
           organizations: (custom.organizations || baseLabels.organizations).trim() || baseLabels.organizations,
           certifications: (custom.certifications || baseLabels.certifications).trim() || baseLabels.certifications,
           achievements: (custom.achievements || baseLabels.achievements).trim() || baseLabels.achievements,
+          publications: (custom.publications || baseLabels.publications).trim() || baseLabels.publications,
           skills: (custom.skills || baseLabels.skills).trim() || baseLabels.skills
         };
         const vis = state.settings.visibleSections || {};
@@ -1767,6 +1846,52 @@
           }
         }
 
+        // Publikasi Ilmiah (maksimal 2 baris ringkas per item)
+        if (vis.publications !== false && Array.isArray(state.publications) && state.publications.length) {
+          const items = state.publications
+            .filter(pub => pub.title || pub.journalYear || pub.doi)
+            .map(pub => {
+              const rawJY = (pub.journalYear || '').trim();
+              let jyHtml = '';
+              if (rawJY) {
+                const m = rawJY.match(/^(.*?)\s*(\(\d{4}\))\s*$/);
+                if (m && m[1].trim()) {
+                  jyHtml = `<em>${escapeHtml(m[1].trim())}</em> ${escapeHtml(m[2])}`;
+                } else {
+                  jyHtml = `<em>${escapeHtml(rawJY)}</em>`;
+                }
+              }
+              const rawDoi = (pub.doi || '').trim();
+              const rawUrl = (pub.url || '').trim();
+              let doiHtml = '';
+              if (rawDoi) {
+                if (rawUrl) {
+                  doiHtml = `DOI: <a href="${escapeHtml(normalizeUrl(rawUrl))}" target="_blank" rel="noopener">${escapeHtml(rawDoi)}</a>`;
+                } else {
+                  doiHtml = `DOI: ${escapeHtml(rawDoi)}`;
+                }
+              } else if (rawUrl) {
+                doiHtml = `<a href="${escapeHtml(normalizeUrl(rawUrl))}" target="_blank" rel="noopener">${escapeHtml(rawUrl)}</a>`;
+              }
+              const metaLine = [jyHtml, doiHtml].filter(Boolean).join(' | ');
+              return {
+                html: `
+                  <div class="cv-pub-item">
+                    ${pub.title && pub.title.trim() ? `<div class="cv-pub-title">${escapeHtml(pub.title.trim())}</div>` : ''}
+                    ${metaLine ? `<div class="cv-pub-meta">${metaLine}</div>` : ''}
+                  </div>
+                `
+              };
+            });
+          if (items.length) {
+            blocks.push({
+              type: 'section',
+              titleHtml: renderSectionTitleHtml(labels.publications),
+              items
+            });
+          }
+        }
+
         // Kemampuan (per-row items)
         if (vis.skills !== false && state.skills.length) {
           const items = state.skills
@@ -1892,7 +2017,7 @@
         if (!s.customTitles) {
           s.customTitles = Object.assign({}, SECTION_LABELS[s.lang || 'id'] || SECTION_LABELS.id);
         }
-        const keys = ['education', 'experience', 'organizations', 'certifications', 'achievements', 'skills'];
+        const keys = ['education', 'experience', 'organizations', 'certifications', 'achievements', 'publications', 'skills'];
         const baseLabels = SECTION_LABELS[s.lang || 'id'] || SECTION_LABELS.id;
 
         function toTitleCase(str) {
@@ -2086,6 +2211,39 @@
         `).join('');
       }
 
+      function renderPublicationsList() {
+        const el = document.getElementById('list-publications');
+        const pubs = Array.isArray(state.publications) ? state.publications : [];
+        el.innerHTML = pubs.map((item, idx) => `
+          <div class="p-2.5 bg-slate-50 rounded-lg border border-slate-200 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Publikasi #${idx + 1}</span>
+              ${cardControlsHtml('publications', idx, pubs.length)}
+            </div>
+            <div class="space-y-2">
+              <div>
+                <label class="block text-[10px] font-medium text-slate-500 mb-0.5">Judul Artikel</label>
+                <input type="text" data-list="publications" data-idx="${idx}" data-field="title" value="${escapeHtml(item.title || '')}" placeholder="Judul lengkap artikel ilmiah" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-md outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[10px] font-medium text-slate-500 mb-0.5">Nama Jurnal &amp; Tahun Terbit</label>
+                  <input type="text" data-list="publications" data-idx="${idx}" data-field="journalYear" value="${escapeHtml(item.journalYear || '')}" placeholder="Journal of Castle (2026)" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-md outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-medium text-slate-500 mb-0.5">Nomor DOI</label>
+                  <input type="text" data-list="publications" data-idx="${idx}" data-field="doi" value="${escapeHtml(item.doi || '')}" placeholder="10.xxxx/xxxx" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-md outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-[10px] font-medium text-slate-500 mb-0.5">URL / Link Publikasi (opsional, otomatis terhubung ke DOI)</label>
+                <input type="url" data-list="publications" data-idx="${idx}" data-field="url" value="${escapeHtml(item.url || '')}" placeholder="https://doi.org/10.xxxx/xxxx" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-md outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+
       function renderSkillsList() {
         const el = document.getElementById('list-skills');
         el.innerHTML = state.skills.map((item, idx) => `
@@ -2108,6 +2266,7 @@
         renderOrganizationsList();
         renderCertificationsList();
         renderAchievementsList();
+        renderPublicationsList();
         renderSkillsList();
         if (window.lucide) lucide.createIcons();
       }
@@ -2358,6 +2517,15 @@
           state.achievements.unshift({ id: uid(), award: '', competition: '', organizer: '', year: '' });
           saveState();
           renderAchievementsList();
+          if (window.lucide) lucide.createIcons();
+          renderPreview();
+        });
+
+        document.getElementById('btn-add-publication').addEventListener('click', () => {
+          if (!Array.isArray(state.publications)) state.publications = [];
+          state.publications.unshift({ id: uid(), title: '', journalYear: '', doi: '', url: '' });
+          saveState();
+          renderPublicationsList();
           if (window.lucide) lucide.createIcons();
           renderPreview();
         });
