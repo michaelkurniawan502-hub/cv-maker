@@ -245,6 +245,16 @@
       page-break-after: avoid;
       break-after: avoid;
     }
+    .cv-edu-honors {
+      font-size: var(--cv-font-size);
+      font-weight: 400;
+      color: #1f2937;
+      margin-top: -1pt;
+      margin-bottom: 3pt;
+      line-height: var(--cv-lh);
+      page-break-after: avoid;
+      break-after: avoid;
+    }
 
     .cv-bullets {
       list-style: none;
@@ -1131,10 +1141,12 @@
               id: 'edu-1',
               institution: 'UNIVERSITAS INDONESIA',
               degree: 'S1 Akuntansi (IPK: 3.96/4.00)',
+              honors: 'Mahasiswa Berprestasi (Mawapres) Fakultas Ekonomi dan Bisnis (2025)',
               startMonth: '',
               startYear: '2022',
               endMonth: '',
               endYear: '2026',
+              showCourses: true,
               courses: [
                 { id: 'crs-1', name: 'Perpajakan', score: '92', grade: 'A' },
                 { id: 'crs-2', name: 'Akuntansi Keuangan Menengah', score: '90', grade: 'A' }
@@ -1283,7 +1295,7 @@
             portfolioUrl: '',
             summary: ''
           },
-          education: [{ id: uid(), institution: '', degree: '', startMonth: '', startYear: '', endMonth: '', endYear: '', courses: [], notes: '' }],
+          education: [{ id: uid(), institution: '', degree: '', honors: '', startMonth: '', startYear: '', endMonth: '', endYear: '', showCourses: true, courses: [], notes: '' }],
           experience: [{ id: uid(), company: '', role: '', startMonth: '', startYear: '', endMonth: '', endYear: '', bullets: '' }],
           organizations: [{ id: uid(), name: '', roles: [{ id: uid(), role: '', startMonth: '', startYear: '', endMonth: '', endYear: '', bullets: '' }] }],
           certifications: [{ id: uid(), title: '', issuer: '', startMonth: '', startYear: '', endMonth: '', endYear: '', bullets: '' }],
@@ -1340,6 +1352,8 @@
         if (!data) return getSampleData();
         (data.education || []).forEach((e) => {
           if (!Array.isArray(e.courses)) e.courses = [];
+          if (typeof e.showCourses !== 'boolean') e.showCourses = true;
+          if (typeof e.honors !== 'string') e.honors = '';
         });
         (data.organizations || []).forEach((o) => {
           if (!Array.isArray(o.roles)) {
@@ -1726,7 +1740,7 @@
             .map(e => {
               const periodText = formatPeriodObj(e, lang);
               const scoreLabel = lang === 'en' ? 'Final Grade' : 'Nilai Akhir';
-              const courseLis = (Array.isArray(e.courses) ? e.courses : [])
+              const courseLis = e.showCourses === false ? [] : (Array.isArray(e.courses) ? e.courses : [])
                 .filter(c => c.name && c.name.trim())
                 .map(c => {
                   const nm = escapeHtml(c.name.trim());
@@ -1748,6 +1762,7 @@
                       <span class="cv-entry-date">${escapeHtml(periodText)}</span>
                     </div>
                     ${e.degree ? `<div class="cv-entry-sub">${formatInline(e.degree)}</div>` : ''}
+                    ${e.honors && e.honors.trim() ? `<div class="cv-edu-honors">${formatInline(e.honors.trim())}</div>` : ''}
                     ${allBullets.length ? `<ul class="cv-bullets">${allBullets.join('')}</ul>` : ''}
                   </div>
                 `
@@ -2137,6 +2152,7 @@
         const gradeOpts = ['', 'A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'D'];
         el.innerHTML = state.education.map((item, idx) => {
           const courses = Array.isArray(item.courses) ? item.courses : [];
+          const showCourses = item.showCourses !== false;
           const coursesHtml = courses.map((c, cIdx) => `
             <div class="grid grid-cols-[1fr_64px_62px_auto] items-center gap-1.5">
               <input type="text" data-edu-idx="${idx}" data-course-idx="${cIdx}" data-field="name" value="${escapeHtml(c.name || '')}" placeholder="Nama Mata Kuliah" class="w-full px-2 py-1 text-xs bg-white border border-slate-300 rounded outline-none focus:ring-2 focus:ring-indigo-500" />
@@ -2159,18 +2175,27 @@
               <div class="space-y-2">
                 <input type="text" data-list="education" data-idx="${idx}" data-field="institution" value="${escapeHtml(item.institution)}" placeholder="Nama Universitas / Sekolah" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-md outline-none focus:ring-2 focus:ring-indigo-500" />
                 <input type="text" data-list="education" data-idx="${idx}" data-field="degree" value="${escapeHtml(item.degree)}" placeholder="S1 Akuntansi (IPK: 3.96/4.00)" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-md outline-none focus:ring-2 focus:ring-indigo-500" />
+                <input type="text" data-list="education" data-idx="${idx}" data-field="honors" value="${escapeHtml(item.honors || '')}" placeholder="Predikat / Penghargaan opsional (mis. Mahasiswa Berprestasi / Best Student)" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-md outline-none focus:ring-2 focus:ring-indigo-500" />
                 <div>
                   <label class="block text-[10px] font-medium text-slate-500 mb-1">Periode (Bulan &amp; Tahun)</label>
                   ${renderDateRangeHtml(`data-list="education" data-idx="${idx}"`, item)}
                 </div>
-                <div class="p-2 bg-white rounded-md border border-slate-200 space-y-1.5">
-                  <div class="flex items-center justify-between">
-                    <span class="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Mata Kuliah Relevan (Nilai &amp; Predikat)</span>
+                <div class="p-2 bg-white rounded-md border border-slate-200 space-y-1.5 ${showCourses ? '' : 'opacity-80'}">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                      <span class="text-[10px] font-semibold uppercase tracking-wide text-slate-500 truncate">Mata Kuliah Relevan (Nilai &amp; Predikat)</span>
+                      ${showCourses ? '' : '<span class="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 shrink-0">Nonaktif</span>'}
+                    </div>
+                    <button type="button" data-action="toggle-edu-courses" data-idx="${idx}" role="switch" aria-checked="${showCourses ? 'true' : 'false'}" title="Tampilkan / Sembunyikan Mata Kuliah Relevan di CV" class="sec-switch ${showCourses ? 'active' : ''} shrink-0"></button>
                   </div>
-                  ${coursesHtml ? `<div class="space-y-1.5">${coursesHtml}</div>` : '<p class="text-[11px] text-slate-400">Belum ada mata kuliah relevan.</p>'}
-                  <button type="button" data-action="add-edu-course" data-idx="${idx}" class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 hover:text-emerald-800 hover:underline pt-0.5">
-                    <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Tambah Mata Kuliah
-                  </button>
+                  ${showCourses ? `
+                    ${coursesHtml ? `<div class="space-y-1.5">${coursesHtml}</div>` : '<p class="text-[11px] text-slate-400">Belum ada mata kuliah relevan.</p>'}
+                    <button type="button" data-action="add-edu-course" data-idx="${idx}" class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 hover:text-emerald-800 hover:underline pt-0.5">
+                      <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Tambah Mata Kuliah
+                    </button>
+                  ` : `
+                    <p class="text-[11px] text-slate-400">Disembunyikan dari CV (${courses.length} mata kuliah tersimpan). Aktifkan kembali kapan saja tanpa kehilangan data.</p>
+                  `}
                 </div>
                 <textarea rows="2" data-list="education" data-idx="${idx}" data-field="notes" placeholder="Catatan tambahan opsional (mis. judul skripsi / tugas akhir, 1 baris = 1 bullet)" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-md outline-none focus:ring-2 focus:ring-indigo-500 resize-y">${escapeHtml(item.notes || '')}</textarea>
               </div>
@@ -2551,6 +2576,18 @@
           const action = btn.getAttribute('data-action');
           const idx = Number(btn.getAttribute('data-idx'));
 
+          if (action === 'toggle-edu-courses') {
+            const edu = state.education[idx];
+            if (edu) {
+              edu.showCourses = edu.showCourses === false ? true : false;
+              saveState();
+              renderEducationList();
+              if (window.lucide) lucide.createIcons();
+              renderPreview();
+            }
+            return;
+          }
+
           if (action === 'add-edu-course') {
             const edu = state.education[idx];
             if (edu) {
@@ -2622,7 +2659,7 @@
 
         // Add item buttons
         document.getElementById('btn-add-education').addEventListener('click', () => {
-          state.education.push({ id: uid(), institution: '', degree: '', startMonth: '', startYear: '', endMonth: '', endYear: '', courses: [], notes: '' });
+          state.education.push({ id: uid(), institution: '', degree: '', honors: '', startMonth: '', startYear: '', endMonth: '', endYear: '', showCourses: true, courses: [], notes: '' });
           saveState();
           renderEducationList();
           if (window.lucide) lucide.createIcons();
