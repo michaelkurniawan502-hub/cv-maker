@@ -280,6 +280,16 @@
       margin-bottom: 0;
     }
 
+    .cv-committee-role {
+      font-size: var(--cv-role-size);
+      font-weight: 600;
+      color: #1f2937;
+      margin-top: 0.5pt;
+      margin-bottom: 2.5pt;
+      line-height: 1.2;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
     .cv-org-role-block {
       margin-top: calc(var(--cv-entry-gap) + 1pt);
       page-break-inside: avoid;
@@ -677,9 +687,14 @@
               <input type="text" data-sec-title-input="organizations" placeholder="Ganti nama judul bagian..." class="flex-1 min-w-0 bg-white px-2 py-1 text-xs font-semibold text-slate-800 border border-slate-300 rounded outline-none focus:ring-2 focus:ring-indigo-500" />
             </div>
             <div id="list-organizations" class="space-y-2.5"></div>
-            <button id="btn-add-organization" type="button" class="w-full py-2 border border-dashed border-slate-300 rounded-lg text-xs font-semibold text-indigo-600 hover:bg-indigo-50 hover:border-indigo-300 transition flex items-center justify-center gap-1.5">
-              <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Organisasi
-            </button>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btn-add-organization" type="button" class="w-full py-2 border border-dashed border-slate-300 rounded-lg text-xs font-semibold text-indigo-600 hover:bg-indigo-50 hover:border-indigo-300 transition flex items-center justify-center gap-1.5">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Organisasi
+              </button>
+              <button id="btn-add-committee" type="button" class="w-full py-2 border border-dashed border-amber-300 rounded-lg text-xs font-semibold text-amber-700 bg-amber-50/40 hover:bg-amber-50 hover:border-amber-400 transition flex items-center justify-center gap-1.5">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Kepanitiaan
+              </button>
+            </div>
           </div>
         </div>
 
@@ -1120,6 +1135,10 @@
               startYear: '2022',
               endMonth: '',
               endYear: '2026',
+              courses: [
+                { id: 'crs-1', name: 'Perpajakan', score: '92', grade: 'A' },
+                { id: 'crs-2', name: 'Akuntansi Keuangan Menengah', score: '90', grade: 'A' }
+              ],
               notes: ''
             }
           ],
@@ -1264,7 +1283,7 @@
             portfolioUrl: '',
             summary: ''
           },
-          education: [{ id: uid(), institution: '', degree: '', startMonth: '', startYear: '', endMonth: '', endYear: '', notes: '' }],
+          education: [{ id: uid(), institution: '', degree: '', startMonth: '', startYear: '', endMonth: '', endYear: '', courses: [], notes: '' }],
           experience: [{ id: uid(), company: '', role: '', startMonth: '', startYear: '', endMonth: '', endYear: '', bullets: '' }],
           organizations: [{ id: uid(), name: '', roles: [{ id: uid(), role: '', startMonth: '', startYear: '', endMonth: '', endYear: '', bullets: '' }] }],
           certifications: [{ id: uid(), title: '', issuer: '', startMonth: '', startYear: '', endMonth: '', endYear: '', bullets: '' }],
@@ -1319,6 +1338,9 @@
 
       function migrateState(data) {
         if (!data) return getSampleData();
+        (data.education || []).forEach((e) => {
+          if (!Array.isArray(e.courses)) e.courses = [];
+        });
         (data.organizations || []).forEach((o) => {
           if (!Array.isArray(o.roles)) {
             o.roles = [{
@@ -1703,7 +1725,21 @@
             .filter(e => e.institution || e.degree || formatPeriodObj(e, lang))
             .map(e => {
               const periodText = formatPeriodObj(e, lang);
-              const notesLines = (e.notes || '').split('\n').map(cleanBulletLine).filter(Boolean);
+              const scoreLabel = lang === 'en' ? 'Final Grade' : 'Nilai Akhir';
+              const courseLis = (Array.isArray(e.courses) ? e.courses : [])
+                .filter(c => c.name && c.name.trim())
+                .map(c => {
+                  const nm = escapeHtml(c.name.trim());
+                  const sc = (c.score || '').trim();
+                  const gr = (c.grade || '').trim();
+                  let suffix = '';
+                  if (sc && gr) suffix = ` – ${scoreLabel}: ${escapeHtml(sc)} (${escapeHtml(gr)})`;
+                  else if (sc) suffix = ` – ${scoreLabel}: ${escapeHtml(sc)}`;
+                  else if (gr) suffix = ` (${escapeHtml(gr)})`;
+                  return renderBulletLi(`${nm}${suffix}`);
+                });
+              const notesLines = (e.notes || '').split('\n').map(cleanBulletLine).filter(Boolean).map(l => renderBulletLi(formatInline(l)));
+              const allBullets = courseLis.concat(notesLines);
               return {
                 html: `
                   <div class="cv-entry">
@@ -1712,7 +1748,7 @@
                       <span class="cv-entry-date">${escapeHtml(periodText)}</span>
                     </div>
                     ${e.degree ? `<div class="cv-entry-sub">${formatInline(e.degree)}</div>` : ''}
-                    ${notesLines.length ? `<ul class="cv-bullets">${notesLines.map(l => renderBulletLi(formatInline(l))).join('')}</ul>` : ''}
+                    ${allBullets.length ? `<ul class="cv-bullets">${allBullets.join('')}</ul>` : ''}
                   </div>
                 `
               };
@@ -1755,11 +1791,28 @@
           }
         }
 
-        // Pengalaman Organisasi (1 template tunggal yang 100% seragam untuk semua organisasi, baik 1 jabatan maupun multi-jabatan)
+        // Pengalaman Organisasi (Organisasi tetap seragam 100% tidak diubah; Kepanitiaan memiliki jarak rapat antara nama kepanitiaan dan peran)
         if (vis.organizations !== false && state.organizations.length) {
           const items = state.organizations
-            .filter(o => o.name || (o.roles && o.roles.some(r => r.role || r.bullets || formatPeriodObj(r, lang))))
+            .filter(o => o.name || o.role || o.bullets || formatPeriodObj(o, lang) || (o.roles && o.roles.some(r => r.role || r.bullets || formatPeriodObj(r, lang))))
             .map(o => {
+              if (o.type === 'committee') {
+                const r = (Array.isArray(o.roles) && o.roles[0]) ? o.roles[0] : o;
+                const pStr = formatPeriodObj(r, lang);
+                const bullets = (r.bullets || '').split('\n').map(cleanBulletLine).filter(Boolean);
+                return {
+                  html: `
+                    <div class="cv-entry">
+                      <div class="cv-entry-row">
+                        <span class="cv-entry-org">${escapeHtml(o.name)}</span>
+                        <span class="cv-entry-date">${escapeHtml(pStr)}</span>
+                      </div>
+                      ${r.role ? `<div class="cv-committee-role">${escapeHtml(r.role)}</div>` : ''}
+                      ${bullets.length ? `<ul class="cv-bullets">${bullets.map(b => renderBulletLi(formatInline(b))).join('')}</ul>` : ''}
+                    </div>
+                  `
+                };
+              }
               const roles = (o.roles || []).filter(r => r.role || r.bullets || formatPeriodObj(r, lang));
               const rolesHtml = roles.map(r => {
                 const pStr = formatPeriodObj(r, lang);
@@ -2081,23 +2134,49 @@
 
       function renderEducationList() {
         const el = document.getElementById('list-education');
-        el.innerHTML = state.education.map((item, idx) => `
-          <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Pendidikan #${idx + 1}</span>
-              ${cardControlsHtml('education', idx, state.education.length)}
+        const gradeOpts = ['', 'A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'D'];
+        el.innerHTML = state.education.map((item, idx) => {
+          const courses = Array.isArray(item.courses) ? item.courses : [];
+          const coursesHtml = courses.map((c, cIdx) => `
+            <div class="grid grid-cols-[1fr_64px_62px_auto] items-center gap-1.5">
+              <input type="text" data-edu-idx="${idx}" data-course-idx="${cIdx}" data-field="name" value="${escapeHtml(c.name || '')}" placeholder="Nama Mata Kuliah" class="w-full px-2 py-1 text-xs bg-white border border-slate-300 rounded outline-none focus:ring-2 focus:ring-indigo-500" />
+              <input type="text" data-edu-idx="${idx}" data-course-idx="${cIdx}" data-field="score" value="${escapeHtml(c.score || '')}" placeholder="Nilai (92)" class="w-full px-2 py-1 text-xs bg-white border border-slate-300 rounded outline-none focus:ring-2 focus:ring-indigo-500 text-center" />
+              <select data-edu-idx="${idx}" data-course-idx="${cIdx}" data-field="grade" title="Predikat" class="w-full px-1 py-1 text-xs bg-white border border-slate-300 rounded outline-none focus:ring-2 focus:ring-indigo-500">
+                ${gradeOpts.map(g => `<option value="${g}" ${(c.grade || '') === g ? 'selected' : ''}>${g || 'Pred.'}</option>`).join('')}
+              </select>
+              <button type="button" data-action="delete-edu-course" data-idx="${idx}" data-course-idx="${cIdx}" class="p-1 text-rose-400 hover:text-rose-600" title="Hapus mata kuliah">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              </button>
             </div>
-            <div class="space-y-2">
-              <input type="text" data-list="education" data-idx="${idx}" data-field="institution" value="${escapeHtml(item.institution)}" placeholder="Nama Universitas / Sekolah" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-md outline-none focus:ring-2 focus:ring-indigo-500" />
-              <input type="text" data-list="education" data-idx="${idx}" data-field="degree" value="${escapeHtml(item.degree)}" placeholder="S1 Akuntansi (IPK: 3.96/4.00)" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-md outline-none focus:ring-2 focus:ring-indigo-500" />
-              <div>
-                <label class="block text-[10px] font-medium text-slate-500 mb-1">Periode (Bulan &amp; Tahun)</label>
-                ${renderDateRangeHtml(`data-list="education" data-idx="${idx}"`, item)}
+          `).join('');
+
+          return `
+            <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Pendidikan #${idx + 1}</span>
+                ${cardControlsHtml('education', idx, state.education.length)}
               </div>
-              <textarea rows="2" data-list="education" data-idx="${idx}" data-field="notes" placeholder="Catatan opsional (mata kuliah relevan / skripsi, 1 baris = 1 bullet)" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-md outline-none focus:ring-2 focus:ring-indigo-500 resize-y">${escapeHtml(item.notes || '')}</textarea>
+              <div class="space-y-2">
+                <input type="text" data-list="education" data-idx="${idx}" data-field="institution" value="${escapeHtml(item.institution)}" placeholder="Nama Universitas / Sekolah" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-md outline-none focus:ring-2 focus:ring-indigo-500" />
+                <input type="text" data-list="education" data-idx="${idx}" data-field="degree" value="${escapeHtml(item.degree)}" placeholder="S1 Akuntansi (IPK: 3.96/4.00)" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-md outline-none focus:ring-2 focus:ring-indigo-500" />
+                <div>
+                  <label class="block text-[10px] font-medium text-slate-500 mb-1">Periode (Bulan &amp; Tahun)</label>
+                  ${renderDateRangeHtml(`data-list="education" data-idx="${idx}"`, item)}
+                </div>
+                <div class="p-2 bg-white rounded-md border border-slate-200 space-y-1.5">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Mata Kuliah Relevan (Nilai &amp; Predikat)</span>
+                  </div>
+                  ${coursesHtml ? `<div class="space-y-1.5">${coursesHtml}</div>` : '<p class="text-[11px] text-slate-400">Belum ada mata kuliah relevan.</p>'}
+                  <button type="button" data-action="add-edu-course" data-idx="${idx}" class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 hover:text-emerald-800 hover:underline pt-0.5">
+                    <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Tambah Mata Kuliah
+                  </button>
+                </div>
+                <textarea rows="2" data-list="education" data-idx="${idx}" data-field="notes" placeholder="Catatan tambahan opsional (mis. judul skripsi / tugas akhir, 1 baris = 1 bullet)" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-md outline-none focus:ring-2 focus:ring-indigo-500 resize-y">${escapeHtml(item.notes || '')}</textarea>
+              </div>
             </div>
-          </div>
-        `).join('');
+          `;
+        }).join('');
       }
 
       function renderExperienceList() {
@@ -2126,7 +2205,29 @@
         el.innerHTML = state.organizations.map((item, idx) => {
           const roles = Array.isArray(item.roles) && item.roles.length
             ? item.roles
-            : [{ id: uid(), role: '', startMonth: '', startYear: '', endMonth: '', endYear: '' }];
+            : [{ id: uid(), role: '', startMonth: '', startYear: '', endMonth: '', endYear: '', bullets: '' }];
+
+          if (item.type === 'committee') {
+            const r = roles[0];
+            return `
+              <div class="p-3 bg-amber-50/40 rounded-lg border border-amber-200 space-y-2">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">Kepanitiaan</span>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">#${idx + 1}</span>
+                  </div>
+                  ${cardControlsHtml('organizations', idx, state.organizations.length)}
+                </div>
+                <input type="text" data-list="organizations" data-idx="${idx}" data-field="name" value="${escapeHtml(item.name)}" placeholder="Nama Kepanitiaan / Acara" class="w-full px-2.5 py-1.5 text-xs font-semibold bg-white border border-slate-300 rounded-md outline-none focus:ring-2 focus:ring-amber-500" />
+                <input type="text" data-org-idx="${idx}" data-role-idx="0" data-field="role" value="${escapeHtml(r.role)}" placeholder="Peran / Divisi (mis. Staf Acara / Relawan)" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-md outline-none focus:ring-2 focus:ring-amber-500" />
+                <div>
+                  <label class="block text-[10px] font-medium text-slate-500 mb-1">Periode Kepanitiaan</label>
+                  ${renderDateRangeHtml(`data-org-idx="${idx}" data-role-idx="0"`, r)}
+                </div>
+                <textarea rows="3" data-org-idx="${idx}" data-role-idx="0" data-field="bullets" placeholder="Detail tugas & kontribusi kepanitiaan (1 baris = 1 poin bullet, opsional)" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-md outline-none focus:ring-2 focus:ring-amber-500 resize-y">${escapeHtml(r.bullets || '')}</textarea>
+              </div>
+            `;
+          }
           const rolesHtml = roles.map((r, rIdx) => `
             <div class="p-2.5 bg-white rounded-md border border-slate-200 space-y-2">
               <div class="flex items-center gap-1.5">
@@ -2386,6 +2487,19 @@
           const field = t.getAttribute('data-field');
           if (!field) return;
 
+          // Nested education relevant course field
+          const eduIdxAttr = t.getAttribute('data-edu-idx');
+          const courseIdxAttr = t.getAttribute('data-course-idx');
+          if (eduIdxAttr !== null && courseIdxAttr !== null) {
+            const edu = state.education[Number(eduIdxAttr)];
+            const courseObj = edu && edu.courses && edu.courses[Number(courseIdxAttr)];
+            if (!courseObj) return;
+            courseObj[field] = t.value;
+            saveState();
+            renderPreview();
+            return;
+          }
+
           // Nested organization role field
           const orgIdxAttr = t.getAttribute('data-org-idx');
           const roleIdxAttr = t.getAttribute('data-role-idx');
@@ -2437,6 +2551,32 @@
           const action = btn.getAttribute('data-action');
           const idx = Number(btn.getAttribute('data-idx'));
 
+          if (action === 'add-edu-course') {
+            const edu = state.education[idx];
+            if (edu) {
+              if (!Array.isArray(edu.courses)) edu.courses = [];
+              edu.courses.push({ id: uid(), name: '', score: '', grade: 'A' });
+              saveState();
+              renderEducationList();
+              if (window.lucide) lucide.createIcons();
+              renderPreview();
+            }
+            return;
+          }
+
+          if (action === 'delete-edu-course') {
+            const cIdx = Number(btn.getAttribute('data-course-idx'));
+            const edu = state.education[idx];
+            if (edu && Array.isArray(edu.courses)) {
+              edu.courses.splice(cIdx, 1);
+              saveState();
+              renderEducationList();
+              if (window.lucide) lucide.createIcons();
+              renderPreview();
+            }
+            return;
+          }
+
           if (action === 'add-org-role') {
             const org = state.organizations[idx];
             if (org) {
@@ -2482,7 +2622,7 @@
 
         // Add item buttons
         document.getElementById('btn-add-education').addEventListener('click', () => {
-          state.education.push({ id: uid(), institution: '', degree: '', startMonth: '', startYear: '', endMonth: '', endYear: '', notes: '' });
+          state.education.push({ id: uid(), institution: '', degree: '', startMonth: '', startYear: '', endMonth: '', endYear: '', courses: [], notes: '' });
           saveState();
           renderEducationList();
           if (window.lucide) lucide.createIcons();
@@ -2498,7 +2638,15 @@
         });
 
         document.getElementById('btn-add-organization').addEventListener('click', () => {
-          state.organizations.push({ id: uid(), name: '', roles: [{ id: uid(), role: '', startMonth: '', startYear: '', endMonth: '', endYear: '', bullets: '' }] });
+          state.organizations.push({ id: uid(), type: 'org', name: '', roles: [{ id: uid(), role: '', startMonth: '', startYear: '', endMonth: '', endYear: '', bullets: '' }] });
+          saveState();
+          renderOrganizationsList();
+          if (window.lucide) lucide.createIcons();
+          renderPreview();
+        });
+
+        document.getElementById('btn-add-committee').addEventListener('click', () => {
+          state.organizations.push({ id: uid(), type: 'committee', name: '', roles: [{ id: uid(), role: '', startMonth: '', startYear: '', endMonth: '', endYear: '', bullets: '' }] });
           saveState();
           renderOrganizationsList();
           if (window.lucide) lucide.createIcons();
