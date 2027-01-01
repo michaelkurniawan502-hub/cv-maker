@@ -2355,7 +2355,7 @@
         });
 
         document.getElementById('btn-add-achievement').addEventListener('click', () => {
-          state.achievements.push({ id: uid(), award: '', competition: '', organizer: '', year: '' });
+          state.achievements.unshift({ id: uid(), award: '', competition: '', organizer: '', year: '' });
           saveState();
           renderAchievementsList();
           if (window.lucide) lucide.createIcons();
