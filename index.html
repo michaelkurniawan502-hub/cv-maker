@@ -251,9 +251,6 @@
       margin: 3.5pt 0 0 0;
       padding: 0;
     }
-    .cv-entry .cv-bullets {
-      padding-right: 26mm;
-    }
     .cv-bullets li {
       display: flex;
       align-items: flex-start;
@@ -262,7 +259,7 @@
       font-weight: 400;
       line-height: var(--cv-line-height);
       margin-bottom: 3pt;
-      text-align: left;
+      text-align: justify;
       page-break-inside: avoid;
       break-inside: avoid;
     }
@@ -1143,8 +1140,8 @@
             }
           ],
           achievements: [
-            { id: 'ach-1', title: 'Juara 1 National Accounting Competition', detail: 'Ikatan Akuntan Indonesia (2025)' },
-            { id: 'ach-2', title: 'Juara 2 Tax Competition', detail: 'Universitas Indonesia (2025)' }
+            { id: 'ach-1', award: 'Juara 1', competition: 'National Accounting Competition', organizer: 'Ikatan Akuntan Indonesia', year: '2025' },
+            { id: 'ach-2', award: 'Esai Terbaik (Teknologi)', competition: 'Kreasi Festival', organizer: 'UKM KII UNISMA', year: '2026' }
           ],
           skills: [
             { id: 'sk-1', category: 'Kemampuan Teknis', items: 'Perpajakan, Administrasi Perpajakan, Coretax, Penyusunan & Pelaporan SPT, PPh, PPN, Akuntansi Keuangan, Penyusunan Laporan Keuangan, Treasury Operations, Administrasi Keuangan, Rekonsiliasi Data, Pengolahan Data Keuangan, Kepatuhan Regulasi Perpajakan, Ms. Office (Word, Excel, PowerPoint), Canva, Accurate (Basic)' },
@@ -1205,7 +1202,7 @@
           experience: [{ id: uid(), company: '', role: '', startMonth: '', startYear: '', endMonth: '', endYear: '', bullets: '' }],
           organizations: [{ id: uid(), name: '', roles: [{ id: uid(), role: '', startMonth: '', startYear: '', endMonth: '', endYear: '', bullets: '' }] }],
           certifications: [{ id: uid(), title: '', issuer: '', startMonth: '', startYear: '', endMonth: '', endYear: '', bullets: '' }],
-          achievements: [{ id: uid(), title: '', detail: '' }],
+          achievements: [{ id: uid(), award: '', competition: '', organizer: '', year: '' }],
           skills: [
             { id: uid(), category: 'Kemampuan Teknis', items: '' },
             { id: uid(), category: 'Kemampuan Personal', items: '' },
@@ -1269,6 +1266,28 @@
             o.roles.forEach((r) => {
               if (typeof r.bullets !== 'string') r.bullets = '';
             });
+          }
+        });
+        (data.achievements || []).forEach((a) => {
+          if (typeof a.award === 'undefined' && typeof a.competition === 'undefined') {
+            const rawTitle = (a.title || '').trim();
+            const commaIdx = rawTitle.indexOf(',');
+            if (commaIdx > -1) {
+              a.award = rawTitle.slice(0, commaIdx).trim();
+              a.competition = rawTitle.slice(commaIdx + 1).trim();
+            } else {
+              a.award = rawTitle;
+              a.competition = '';
+            }
+            const rawDetail = (a.detail || '').trim();
+            const yrMatch = rawDetail.match(/\((\d{4})\)\s*$/);
+            if (yrMatch) {
+              a.year = yrMatch[1];
+              a.organizer = rawDetail.replace(/\((\d{4})\)\s*$/, '').trim();
+            } else {
+              a.organizer = rawDetail;
+              a.year = '';
+            }
           }
         });
         if (data.settings) {
@@ -1726,15 +1745,17 @@
           }
         }
 
-        // Pencapaian (per-bullet items so pagination splits cleanly between bullets!)
+        // Pencapaian: [Gelar], [Nama Lomba] – [Penyelenggara] ([Tahun])
         if (vis.achievements !== false && state.achievements.length) {
           const items = state.achievements
-            .filter(a => a.title || a.detail)
+            .filter(a => a.award || a.competition || a.organizer || a.year)
             .map(a => {
-              const detailPart = a.detail && a.detail.trim() ? ` – ${escapeHtml(a.detail.trim())}` : '';
+              const leftBold = [a.award, a.competition].map(v => (v || '').trim()).filter(Boolean).join(', ');
+              const orgPart = a.organizer && a.organizer.trim() ? ` – ${escapeHtml(a.organizer.trim())}` : '';
+              const yearPart = a.year && a.year.trim() ? ` (${escapeHtml(a.year.trim())})` : '';
               return {
                 listType: 'bullets',
-                html: renderBulletLi(`<strong>${escapeHtml(a.title)}</strong>${detailPart}`)
+                html: renderBulletLi(`<strong>${escapeHtml(leftBold)}</strong>${orgPart}${yearPart}`)
               };
             });
           if (items.length) {
@@ -2044,8 +2065,22 @@
               ${cardControlsHtml('achievements', idx, state.achievements.length)}
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <input type="text" data-list="achievements" data-idx="${idx}" data-field="title" value="${escapeHtml(item.title)}" placeholder="Nama Penghargaan / Juara" class="px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-md outline-none focus:ring-2 focus:ring-indigo-500" />
-              <input type="text" data-list="achievements" data-idx="${idx}" data-field="detail" value="${escapeHtml(item.detail)}" placeholder="Penyelenggara (Tahun)" class="px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-md outline-none focus:ring-2 focus:ring-indigo-500" />
+              <div>
+                <label class="block text-[10px] font-medium text-slate-500 mb-0.5">Gelar</label>
+                <input type="text" data-list="achievements" data-idx="${idx}" data-field="award" value="${escapeHtml(item.award || '')}" placeholder="Esai Terbaik (Teknologi)" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-md outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-medium text-slate-500 mb-0.5">Nama Lomba</label>
+                <input type="text" data-list="achievements" data-idx="${idx}" data-field="competition" value="${escapeHtml(item.competition || '')}" placeholder="Kreasi Festival" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-md outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-medium text-slate-500 mb-0.5">Penyelenggara</label>
+                <input type="text" data-list="achievements" data-idx="${idx}" data-field="organizer" value="${escapeHtml(item.organizer || '')}" placeholder="UKM KII UNISMA" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-md outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-medium text-slate-500 mb-0.5">Tahun</label>
+                <input type="text" maxlength="4" data-list="achievements" data-idx="${idx}" data-field="year" value="${escapeHtml(item.year || '')}" placeholder="2026" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-md outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
             </div>
           </div>
         `).join('');
@@ -2320,7 +2355,7 @@
         });
 
         document.getElementById('btn-add-achievement').addEventListener('click', () => {
-          state.achievements.push({ id: uid(), title: '', detail: '' });
+          state.achievements.push({ id: uid(), award: '', competition: '', organizer: '', year: '' });
           saveState();
           renderAchievementsList();
           if (window.lucide) lucide.createIcons();
